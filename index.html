@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RHCCC Membership Checker</title>
+  <style>
+    :root{
+      --navy: #0b2a5b;
+      --navy-2:#123a78;
+      --white:#ffffff;
+      --bg:#f6f8fc;
+      --muted:#6b7a99;
+      --border:#d8e0f2;
+      --shadow: 0 10px 30px rgba(11, 42, 91, 0.12);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(18,58,120,.10), transparent 60%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(11,42,91,.08), transparent 55%),
+                  var(--bg);
+      color: var(--navy);
+      min-height: 100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 28px 16px;
+    }
+
+    .wrap{
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .brandbar{
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px 22px 18px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow:hidden;
+    }
+
+    .brandbar:before{
+      content:"";
+      position:absolute;
+      inset:-120px -180px auto auto;
+      width: 380px;
+      height: 380px;
+      background: rgba(255,255,255,.10);
+      border-radius: 50%;
+      transform: rotate(12deg);
+    }
+
+    .brandbar:after{
+      content:"";
+      position:absolute;
+      inset:auto auto -180px -180px;
+      width: 420px;
+      height: 420px;
+      background: rgba(255,255,255,.07);
+      border-radius: 50%;
+    }
+
+    .title{
+      position: relative;
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: .3px;
+    }
+    .subtitle{
+      position: relative;
+      margin: 6px 0 0;
+      font-size: 14px;
+      opacity: .92;
+      max-width: 58ch;
+      line-height: 1.35;
+    }
+
+    .card{
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    label{
+      display:block;
+      font-weight: 650;
+      margin: 6px 0 10px;
+      color: var(--navy);
+      letter-spacing: .2px;
+    }
+
+    .row{
+      display:flex;
+      gap: 10px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .input{
+      flex: 1 1 320px;
+      min-width: 240px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .input:focus{
+      border-color: rgba(11,42,91,.55);
+      box-shadow: 0 0 0 4px rgba(11,42,91,.10);
+    }
+
+    .btn{
+      flex: 0 0 auto;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      box-shadow: 0 10px 18px rgba(11, 42, 91, 0.18);
+      transition: transform .05s ease, filter .15s ease;
+      min-width: 150px;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn:hover{ filter: brightness(1.05); }
+
+    .hint{
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .result{
+      margin-top: 16px;
+      border-radius: 14px;
+      padding: 14px 14px;
+      border: 1px solid var(--border);
+      background: #f9fbff;
+      display:flex;
+      gap: 10px;
+      align-items:flex-start;
+    }
+
+    .badge{
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight: 900;
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--white);
+    }
+
+    .resultText{
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.35;
+      font-weight: 650;
+      color: var(--navy);
+    }
+
+    .resultSub{
+      margin: 6px 0 0;
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .ok{
+      border-color: rgba(14, 94, 57, .22);
+      background: rgba(14, 94, 57, .06);
+    }
+    .ok .badge{
+      border-color: rgba(14, 94, 57, .22);
+      color: #0e5e39;
+      background: rgba(14, 94, 57, .08);
+    }
+
+    .bad{
+      border-color: rgba(148, 35, 35, .22);
+      background: rgba(148, 35, 35, .06);
+    }
+    .bad .badge{
+      border-color: rgba(148, 35, 35, .22);
+      color: #942323;
+      background: rgba(148, 35, 35, .08);
+    }
+
+    .footer{
+      margin-top: 12px;
+      text-align:center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* Small-screen tweaks */
+    @media (max-width: 520px){
+      .btn{ width: 100%; min-width: unset; }
+      .row{ gap: 12px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="brandbar">
+      <h1 class="title">RHCCC Membership Checker</h1>
+      <p class="subtitle">
+        Enter your email to confirm whether your RHCCC membership is paid through <strong>6-30-26</strong>.
+      </p>
+    </div>
+
+    <div class="card">
+      <label for="emailInput">Email address</label>
+      <div class="row">
+        <input class="input" type="email" id="emailInput" placeholder="you@example.com" autocomplete="email" />
+        <button class="btn" id="checkBtn" type="button">Check Status</button>
+      </div>
+      <div class="hint">
+        Tip: use the same email you used for RHCCC membership.
+      </div>
+
+      <div id="resultBox" class="result" style="display:none;">
+        <div class="badge" id="resultBadge">?</div>
+        <div>
+          <p class="resultText" id="resultText"></p>
+          <p class="resultSub" id="resultSub"></p>
+        </div>
+      </div>
+
+      <div class="footer">Rowland Heights Community Coordinating Council (RHCCC)</div>
+    </div>
+  </div>
+
+<script>
+  // --- SHA-256 hashes of paid emails (lowercase, trimmed) ---
+  const paidHashes = new Set([
+    "a152e6a6c18f7208fb4b9205c34a6ded53bd9115d9c2c307885400b7a68c8e5a",
+    "c5534445c272b50ccde8184243e83945f6ffb07eafa7fe25ffeceb2ad0b763e7",
+    "b42ab04f4aea9d0499283db60317b6e073e0b8f424369120b137db6bc7b204aa",
+    "4a0c2c9e526d7d2a70f92d29f7cba4eee1b73de57276e1c544da4ca7f9fbb0c6",
+    "199e425a8853964f968379be55c24531e384174b17f81aee582823487ed6adaa",
+    "7fd17e50f8890039476754869464337336f358b94cee00c66f03e90b3dc7c21b",
+    "0e98b1161cb7815cd89cfd4e9707b634133afdf5aea0b435a9232f33c5af0fd6",
+    "1ef20a1b35d65b3f8fb2aa3ff01fcc21c2534296af79d85e2ca17494fcd7f18a",
+    "5a85af4a312ea08762a911907a837a7446552f85b7af626b8f44602adb5d2257",
+    "70288e65cbe5e8686d0ceb6351a2ceb7b93a3881ab7c177cc9d0f5dec682db3c",
+    "983255e27a4066b72952276d6ecb6d4b5307243e7bb8ee6ba8070708a635d8f4",
+    "f308bad874ba6025f13a55be8ab7d799ab11b8cdd9f295c9f1d31394b530495c",
+    "a505cf564c3a0f8aef3b651daef15b9e2362c0effa6529dcbeb00949e71a0c70",
+    "31e5c01afcc0135e0c6aca7bd63c06e5c34ace915d9438876cc175ff4acf5efe",
+    "ed8dd44521c7e3292b743b770e3a52892d0c7d91e118be57f4ad75bf8d214837",
+    "a64eccdbb70a0236ed192b287e1daaef432c518ceffde8b4f61b3decac1a94f3",
+    "9e1924f767b4f086c87d559256ecf0b3dc333e84664ee9bbb626548467e9d51e",
+    "59d2ca6b6e0f3ed7c194f07c370ac35c71071f3f21697c74bba78a35420c2284",
+    "05efa786dabdde6bf47227ad82da1b549614fa5fb066c907db10533f7d3ec2d4",
+    "7a33c55be7a5dc3ee9ea050cc5700d42f9ecf53913f5763eb35728253d99641c",
+    "87b8e981676c222db2e3349d46b15879e132060ebaed68ee810387295dc5f39b",
+    "5f0338eefd9fb69e370ee4b96a78308077888c49de39bd1980a86f20563b8479",
+    "535aa1fe2b34c7cd6174ebf4e9fa5c4b2db26883119187ca280f4c5f39b52821",
+    "dc0e43e26a141574bf1d2c3ba3bebd30334ffd40cd2a21d6b7cad2d570392aee",
+    "91d02276723fb2c91a2f110cb60c81df26cb8c95b860a2f7253f8861c44d7d8b",
+    "d5faee1c8cfa3b298fe5b42dfc2456fa34da84f2ad3f5b13d72ba42eb1d9a83d",
+    "dc96864a912d66d6af82f66a5b9e78e63705bee07b8865008eb2ae80bf9ed995",
+    "74b5d0ec3e09ecb91ae09539cc5a106fd9c945c0ca4ea34a5655acb0eb27c86a",
+    "54292374f07080c928a8713248f13ae5d7868fa295598d69e84ecc346a0e8e0d",
+    "8844101d882f0073c8568773ac77d6477eb06d9e830fe71949abb5532afb2d42",
+    "e0292f2b8650a9141cbde041489cd2e5fcfd9b92ac1127cc9bedc3c0fc0fbfd9",
+    "d325c63d906df0934fb093de9f176b50aaa642784d2752530045b0c8803b2b71",
+    "81a5781ddfbdca8af2d6de4e805a157d186353722ee7361538dc03e8cd51a58a",
+    "c6e7a19aa901ec9b712c0d6fba9ba38c5aa86b7fd9e8b89ae9575aeea359514b",
+    "163c6c3d848a2296317a89ad7a54ec4b8c4aa823f33b3d18e1b39a5ff83428ba",
+    "85b962d7bec77ce0e96c25f5c3f9992088af0a71c08ab3b93b063b0c379dcfa2",
+    "ffe9cda21f652d3b0a8f55fbc1e75e2650c3e8c5e1217c8e47213b8a4850c701",
+    "efe4dc7627fcf96c77f3a90dd48ad4a356ec329f3f1405639278b91dd847cacb",
+    "bde0d0d201cc9175e764bf2ae6e4a6a99b666c442069acc87938f9ff876183ed",
+    "29115c6167f8ffa62bd013d5a15b205df7a565b373c9578a870bf22537d46bc1",
+    "a2b4938ef29cda27f18da0963720da28549a6fb39b2240d73c285a610f0c142e",
+    "e39cafd3a36d7e39b149f4a5231c08a1f10546e44493a771973359d51cedc655",
+    "f6d646217b7a50dd75a05c2ea6e652d2eefb34cd9d6883cfdef9126a81937e5a",
+    "9877dbe82ac1f05741feb242f02b31f75ed354eb2c492054d140db01da63d7f6",
+    "a92a808df092324964274b152a791145769c020bc4e6913d46508fb95beff29f",
+    "0613047e8455611b5fdc4785528e78e314c87bf3773ff6a0f87b8c47c98c4667",
+    "a2ba3a379a0f28f8cbb3aed58ca427c6dde7a59dc8fc7907b3088408fdb2d0c3",
+    "a85e3297e1cab97d4dec687d18ae31ef690197a8e032d060c6267398b66c46cc"
+  ]);
+
+  async function sha256(str) {
+    const buffer = await crypto.subtle.digest(
+      "SHA-256",
+      new TextEncoder().encode(str)
+    );
+    return Array.from(new Uint8Array(buffer))
+      .map(b => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  function showResult({ ok, title, subtitle }) {
+    const box = document.getElementById("resultBox");
+    const badge = document.getElementById("resultBadge");
+    const text = document.getElementById("resultText");
+    const sub = document.getElementById("resultSub");
+
+    box.style.display = "flex";
+    box.classList.remove("ok", "bad");
+    box.classList.add(ok ? "ok" : "bad");
+
+    badge.textContent = ok ? "✓" : "!";
+    text.textContent = title;
+    sub.textContent = subtitle || "";
+  }
+
+  async function checkEmail() {
+    const input = document.getElementById("emailInput");
+    const email = String(input.value || "").trim().toLowerCase();
+
+    if (!email) {
+      showResult({
+        ok: false,
+        title: "Please enter an email address.",
+        subtitle: "Use the same email you used for RHCCC membership."
+      });
+      input.focus();
+      return;
+    }
+
+    // Basic sanity check (still allow unusual valid emails)
+    if (!email.includes("@") || email.length < 6) {
+      showResult({
+        ok: false,
+        title: "That doesn’t look like a valid email address.",
+        subtitle: "Double-check for typos and try again."
+      });
+      input.focus();
+      return;
+    }
+
+    showResult({ ok: true, title: "Checking…", subtitle: "" });
+
+    const hash = await sha256(email);
+
+    if (paidHashes.has(hash)) {
+      showResult({
+        ok: true,
+        title: "Membership paid through 6-30-26.",
+        subtitle: "You’re all set — thank you for supporting RHCCC."
+      });
+    } else {
+      showResult({
+        ok: false,
+        title: "Membership not up to date.",
+        subtitle: "Renew your membership at the next RHCCC meeting for $12!"
+      });
+    }
+  }
+
+  document.getElementById("checkBtn").addEventListener("click", checkEmail);
+  document.getElementById("emailInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") checkEmail();
+  });
+</script>
+</body>
+</html>
